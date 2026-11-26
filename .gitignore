@@ -1,0 +1,10 @@
+# Generated runtime data
+backups/
+logs/
+reports/
+config/integrity_checksums.sha256
+
+# Editor and temporary files
+*.geany
+*.swp
+*~
