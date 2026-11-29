@@ -9,7 +9,15 @@ mkdir -p "$REPORT_DIR" "$BACKUP_DIR" "$LOG_DIR"
 source "$CONFIG_FILE"
 [[ "$INTEGRITY_FILE" = /* ]] || INTEGRITY_FILE="$ROOT_DIR/$INTEGRITY_FILE"
 read -r -a SECURITY_PATHS <<< "$SECURITY_SCAN_PATHS"
+
 for file in "$ROOT_DIR"/utils/*.sh "$ROOT_DIR"/modules/*.sh; do source "$file"; done
+
+REQUIRED_COMMANDS=(awk df find free getent ping ps sha256sum tar ip ss)
+OPTIONAL_COMMANDS=(curl mpstat ufw crontab last lastb)
+
+check_deps "${REQUIRED_COMMANDS[@]}" || exit 1
+check_optional_deps "${OPTIONAL_COMMANDS[@]}"
+
 trap 'printf "\n"; info "Exiting toolkit."; exit 0' INT TERM
 
 automation_menu() {
