@@ -442,6 +442,41 @@ matching errors may exist during the configured lookback period.
 
 Install and enable the cron service before using Scheduled Automation.
 
+## References
+
+### Man Pages & Tool Documentation
+- `man bash` — Bash built-ins, `set` options, parameter expansion
+- `man ss` — socket statistics, used for listening port checks
+- `man ip` — IP address/route display (`ip -brief addr`, `ip route`)
+- `man ping` — connectivity testing
+- `man journalctl` — systemd journal queries (`--since`, `-p err`)
+- `man systemctl` — service status checks
+- `man tar` — archive creation/extraction for backups
+- `man sha256sum` — checksum generation and verification (`-c` check mode)
+- `man crontab` — scheduled job management
+- `man find` — world-writable file search (`-perm -0002`), backup listing
+- `man awk` — field parsing used throughout (`/proc/stat`, `df`, `ps` output)
+- `man mpstat` (sysstat package) — CPU usage sampling
+- `man getent` — user/group account enumeration
+- `man df` — disk/filesystem usage reporting
+- `man ps` — process listing and sorting
+- `man last` / `man lastb` — login and failed-login history
+
+### Tool Documentation (online)
+- UFW (Uncomplicated Firewall) — https://help.ubuntu.com/community/UFW
+- iproute2 (`ip`, `ss`) — https://wiki.linuxfoundation.org/networking/iproute2
+- systemd journal — https://www.freedesktop.org/software/systemd/man/journalctl.html
+- GNU coreutils (`sha256sum`, `df`, etc.) — https://www.gnu.org/software/coreutils/manual/
+- ShellCheck — https://www.shellcheck.net/
+
+### Security References
+- OWASP — general secure-scripting and input-validation principles — https://owasp.org/
+- CIS Linux Benchmarks — context for the world-writable-file and account-audit checks performed by Security Auditing — https://www.cisecurity.org/benchmark/distribution_independent_linux
+
+### Bash Best Practices
+- `set -euo pipefail` and strict-mode conventions — http://redsymbol.net/articles/unofficial-bash-strict-mode/
+- Google Shell Style Guide — https://google.github.io/styleguide/shellguide.html
+
 ## Contributing
 
 Issues and pull requests are welcome. Keep changes modular, follow the existing
