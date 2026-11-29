@@ -4,7 +4,9 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG_FILE="$ROOT_DIR/config/settings.conf"
 REPORT_DIR="$ROOT_DIR/reports"; BACKUP_DIR="$ROOT_DIR/backups"; LOG_DIR="$ROOT_DIR/logs"
+
 mkdir -p "$REPORT_DIR" "$BACKUP_DIR" "$LOG_DIR"
+
 # shellcheck source=config/settings.conf
 source "$CONFIG_FILE"
 [[ "$INTEGRITY_FILE" = /* ]] || INTEGRITY_FILE="$ROOT_DIR/$INTEGRITY_FILE"
@@ -20,6 +22,10 @@ check_optional_deps "${OPTIONAL_COMMANDS[@]}"
 
 trap 'printf "\n"; info "Exiting toolkit."; exit 0' INT TERM
 
+
+# Displays the Scheduled Automation menu: show/install/remove the
+# daily report cron job. Only ever touches crontab lines tagged
+# "# LSAST", never other users' entries.
 automation_menu() {
   local choice cron_line
   printf '\n=== Scheduled Automation ===\n1. Show report cron example\n2. Install daily report cron job\n3. Remove toolkit cron jobs\n4. Return\n'
@@ -39,6 +45,8 @@ automation_menu() {
   esac
 }
 
+# Main interactive loop: shows the top-level menu and dispatches to
+# each module's menu function until the user chooses Exit.
 main_menu() {
   local choice
   while true; do

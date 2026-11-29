@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+# Prints a one-line summary of world-writable file count and firewall
+# status, for use in the full system report.
 security_audit_summary() {
   local insecure firewall
   insecure="$(find "${SECURITY_PATHS[@]}" -xdev -type f -perm -0002 2>/dev/null | wc -l | tr -d ' ')"
@@ -11,6 +13,8 @@ security_audit_summary() {
   printf 'World-writable files in configured paths: %s\nFirewall Status: %s\n' "$insecure" "${firewall:-UNKNOWN}"
 }
 
+# Displays the Security Audit menu and dispatches the chosen action
+# (run audit, record checksum, verify checksums).
 security_audit_menu() {
   local choice file
   printf '\n=== Security Audit ===\n1. Run audit summary\n2. Record file checksum\n3. Verify recorded checksums\n4. Return\n'
@@ -24,6 +28,9 @@ security_audit_menu() {
   esac
 }
 
+# Runs the full security audit: local accounts, sudo group members,
+# firewall status, the summary line, and world-writable files found
+# in the configured scan paths.
 run_security_audit() {
   printf '\nLocal user accounts:\n'; getent passwd | awk -F: '{print $1, "UID=" $3, "Shell=" $7}'
   printf '\nSudo group members:\n'; getent group sudo | cut -d: -f4 || warn "No sudo group found on this system."
@@ -46,6 +53,8 @@ record_integrity() {
   done
 }
 
+# Verifies every checksum stored in the integrity database and reports
+# any files that no longer match.
 verify_integrity() {
   [[ -f "$INTEGRITY_FILE" ]] || { warn "No integrity checksum file has been created."; return 0; }
   sha256sum -c "$INTEGRITY_FILE" || warn "One or more integrity checks failed."

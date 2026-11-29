@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+# Returns current memory usage as a whole-number percentage, computed
+# from `free`'s used/total values.
 memory_usage_percent() {
   free | awk '/^Mem:/ { printf "%.0f", ($3 / $2) * 100 }'
 }
@@ -27,11 +29,15 @@ cpu_usage_percent() {
   fi
 }
 
+# Returns "WARNING" if value meets or exceeds threshold, else "OK".
+# Args: $1 = current value, $2 = warning threshold
 status_for_usage() {
   local value="$1" threshold="$2"
   if (( value >= threshold )); then printf 'WARNING'; else printf 'OK'; fi
 }
 
+# Prints CPU, memory, and disk usage alongside their warning status,
+# using the thresholds from config/settings.conf.
 system_monitor_summary() {
   local cpu memory root_disk
   cpu="$(cpu_usage_percent)"; memory="$(memory_usage_percent)"
@@ -41,6 +47,8 @@ system_monitor_summary() {
   printf 'Root Disk Usage: %s%% [%s]\n' "$root_disk" "$(status_for_usage "$root_disk" "$DISK_WARNING")"
 }
 
+# Displays the full System Monitoring menu screen: host info, uptime,
+# usage summary, filesystem table, and logged-in users.
 system_monitor_menu() {
   printf '\n=== System Monitoring ===\n'
   printf 'Hostname: %s\nKernel: %s\nUser: %s\nUptime: %s\n' "$(hostname)" "$(uname -r)" "$(whoami)" "$(uptime -p)"
