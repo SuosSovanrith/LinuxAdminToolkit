@@ -270,6 +270,94 @@ Counts recent system journal errors and failed-login records and displays
 recent journal errors and login activity. Access to some records may require
 elevated privileges.
 
+## Functions
+
+### utils/validation.sh
+
+| Function | Purpose | Inputs | Output |
+|---|---|---|---|
+| `require_command` | Checks whether a command exists on PATH | `$1` command name | Exit status only (0/1) |
+| `is_integer` | Checks whether a string is a non-negative integer | `$1` string | Exit status only |
+| `is_pid` | Checks whether a value is a valid, non-init PID (> 1) | `$1` value | Exit status only |
+| `confirm` | Prompts a yes/no question | `$1` prompt text | Exit status based on user's y/n answer |
+| `safe_name` | Checks a string contains only safe filename characters | `$1` string | Exit status only |
+| `check_directory` | Checks a path is an existing directory | `$1` path | Exit status; error to stderr on failure |
+| `check_deps` | Verifies all required commands are present; exits toolkit setup if any are missing | `$@` list of required command names | Exit status; combined stderr error listing all missing tools |
+| `check_optional_deps` | Warns about missing optional commands without stopping the toolkit | `$@` list of optional command names | stdout/log warning listing missing tools |
+
+### utils/logger.sh
+
+| Function | Purpose | Inputs | Output |
+|---|---|---|---|
+| `log_message` | Appends a timestamped line to `logs/toolkit.log` | `$1` level, `$2` message | Writes to log file |
+| `info` | Prints and logs an informational message | `$*` message | stdout + log |
+| `success` | Prints and logs a success message | `$*` message | stdout + log |
+| `warn` | Prints and logs a warning message | `$*` message | stdout + log |
+| `error` | Prints and logs an error message | `$*` message | stderr + log |
+
+### utils/report_generator.sh
+
+| Function | Purpose | Inputs | Output |
+|---|---|---|---|
+| `generate_full_report` | Builds a combined report from every module's summary and writes it to `reports/` | None (reads config/globals) | Timestamped report file; success message with path |
+
+### modules/system_monitor.sh
+
+| Function | Purpose | Inputs | Output |
+|---|---|---|---|
+| `memory_usage_percent` | Computes current memory usage percentage | None | Printed percentage (stdout, via command substitution) |
+| `cpu_usage_percent` | Computes current CPU usage percentage via `mpstat` or a two-sample `/proc/stat` delta | None | Printed percentage |
+| `status_for_usage` | Compares a value against a threshold | `$1` value, `$2` threshold | Printed "OK" or "WARNING" |
+| `system_monitor_summary` | Prints CPU/memory/disk usage with warning status | None | Formatted summary text |
+| `system_monitor_menu` | Displays the full System Monitoring screen | None | Host info, usage summary, filesystems, logged-in users |
+
+### modules/network_diagnostic.sh
+
+| Function | Purpose | Inputs | Output |
+|---|---|---|---|
+| `network_diagnostic_summary` | Runs ping/DNS/HTTPS checks and counts listening ports | None | PASS/FAIL summary lines |
+| `network_diagnostic_menu` | Displays the full Network Diagnostics screen | None | Addresses, routes, summary, listening ports |
+
+### modules/process_manager.sh
+
+| Function | Purpose | Inputs | Output |
+|---|---|---|---|
+| `process_manager_menu` | Displays the menu and dispatches to the chosen action | None (reads user input) | Process/service listings |
+| `manage_pid` | Validates a PID, shows its details, sends SIGTERM after confirmation | `$1` PID | Process details; success/error message |
+
+### modules/backup_manager.sh
+
+| Function | Purpose | Inputs | Output |
+|---|---|---|---|
+| `backup_manager_menu` | Displays the menu and dispatches to the chosen action | None (reads user input) | — |
+| `create_backup` | Creates a `.tar.gz` of a source directory with a `.sha256` checksum | `$1` source directory | Archive + checksum file; success/error message |
+| `verify_backup` | Verifies an archive against its stored checksum | `$1` archive path | `sha256sum -c` output; error on mismatch |
+| `restore_backup` | Extracts an archive into a new/empty directory after confirmation | `$1` archive, `$2` destination | Restored files; success/error message |
+
+### modules/log_analyzer.sh
+
+| Function | Purpose | Inputs | Output |
+|---|---|---|---|
+| `log_analyzer_summary` | Counts recent journal errors and failed logins | None | Summary line |
+| `log_analyzer_menu` | Displays the full Log Analysis screen | None | Summary, recent journal errors, recent logins |
+
+### modules/security_audit.sh
+
+| Function | Purpose | Inputs | Output |
+|---|---|---|---|
+| `security_audit_summary` | Counts world-writable files and reports firewall status | None | Summary line |
+| `security_audit_menu` | Displays the menu and dispatches to the chosen action | None (reads user input) | — |
+| `run_security_audit` | Runs the full audit: accounts, sudo members, firewall, writable files | None | Full audit text |
+| `record_integrity` | Records a SHA-256 checksum for each given file | `$@` file paths | Entries in `INTEGRITY_FILE`; error on failure |
+| `verify_integrity` | Verifies all stored checksums | None | `sha256sum -c` output; warning on mismatch |
+
+### main.sh
+
+| Function | Purpose | Inputs | Output |
+|---|---|---|---|
+| `automation_menu` | Displays cron automation menu; installs/removes the daily report job | None (reads user input) | Cron entry shown/installed/removed; success/error message |
+| `main_menu` | Top-level interactive loop, dispatches to each module's menu | None | — |
+
 ## Configuration
 
 Edit `config/settings.conf` to change toolkit behavior:
