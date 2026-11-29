@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -uo pipefail
+set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG_FILE="$ROOT_DIR/config/settings.conf"
@@ -20,8 +20,12 @@ automation_menu() {
   cron_line="0 8 * * * $ROOT_DIR/main.sh --report >> $LOG_DIR/cron.log 2>&1 # LSAST"
   case "$choice" in
     1) printf '%s\n' "$cron_line" ;;
-    2) if confirm "Install this daily cron job?"; then (crontab -l 2>/dev/null | grep -v '# LSAST'; printf '%s\n' "$cron_line") | crontab - && success "Cron job installed."; fi ;;
-    3) if confirm "Remove all LSAST cron jobs for this user?"; then (crontab -l 2>/dev/null | grep -v '# LSAST') | crontab -; success "Toolkit cron jobs removed."; fi ;;
+    2) if confirm "Install this daily cron job?"; then
+         (crontab -l 2>/dev/null | grep -v '# LSAST' || true; printf '%s\n' "$cron_line") | crontab - && success "Cron job installed." || error "Failed to install cron job."
+       fi ;;
+    3) if confirm "Remove all LSAST cron jobs for this user?"; then
+         (crontab -l 2>/dev/null | grep -v '# LSAST' || true) | crontab - && success "Toolkit cron jobs removed." || error "Failed to update crontab."
+       fi ;;
     4) return ;;
     *) error "Invalid selection." ;;
   esac

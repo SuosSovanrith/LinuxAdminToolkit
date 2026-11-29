@@ -5,8 +5,8 @@ process_manager_menu() {
   printf '\n=== Process & Service Management ===\n1. Top CPU processes\n2. Top memory processes\n3. Search process\n4. Inspect/terminate PID\n5. Service status\n6. Return\n'
   read -r -p 'Select an option: ' choice
   case "$choice" in
-    1) ps -eo pid,user,comm,%cpu,%mem --sort=-%cpu | head -n 6 ;;
-    2) ps -eo pid,user,comm,%cpu,%mem --sort=-%mem | head -n 6 ;;
+    1) ps -eo pid,user,comm,%cpu,%mem --sort=-%cpu | head -n 6 || true ;;
+    2) ps -eo pid,user,comm,%cpu,%mem --sort=-%mem | head -n 6 || true ;;
     3) read -r -p 'Process name: ' query; [[ -n "$query" ]] && pgrep -af -- "$query" || warn "Enter a process name." ;;
     4) read -r -p 'PID: ' pid; manage_pid "$pid" ;;
     5) read -r -p 'Service name: ' service; systemctl status --no-pager "$service" 2>/dev/null || error "Unable to read service status." ;;

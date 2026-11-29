@@ -21,7 +21,10 @@ create_backup() {
   tar -C "$(dirname "${source%/}")" -czf "$archive" "$(basename "${source%/}")" && sha256sum "$archive" > "$archive.sha256" && success "Created $archive" || error "Backup failed."
 }
 
-verify_backup() { [[ -f "$1" && -f "$1.sha256" ]] || { error "Archive or checksum file not found."; return 1; }; (cd "$(dirname "$1")" && sha256sum -c "$(basename "$1").sha256"); }
+verifverify_backup() {
+  [[ -f "$1" && -f "$1.sha256" ]] || { error "Archive or checksum file not found."; return 1; }
+  (cd "$(dirname "$1")" && sha256sum -c "$(basename "$1").sha256") || { error "Backup verification failed — archive may be corrupted."; return 1; }
+}y_backup() { [[ -f "$1" && -f "$1.sha256" ]] || { error "Archive or checksum file not found."; return 1; }; (cd "$(dirname "$1")" && sha256sum -c "$(basename "$1").sha256"); }
 
 restore_backup() {
   [[ -f "$1" ]] || { error "Backup archive not found."; return 1; }
