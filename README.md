@@ -5,6 +5,18 @@ diagnostics, process inspection, security auditing, backups, log analysis,
 reporting, and scheduled automation. It was created for the CYBR 352 Linux
 Fundamentals final project.
 
+## Team
+
+**Course:** CYBR 352 001 - Linux Fundamentals
+
+**Project Topic:** Linux System Administration & Security (custom/expanded topic - system monitoring, network diagnostics, process/service management, security auditing, backup/recovery, log analysis, and scheduled reporting)
+
+| Name | Student ID |
+|---|---|
+| SUY Panhaseth | 2024060 |
+| SUOS Sovanrith | 2024040 |
+| Chheav Kimheng | 2024058 |
+
 ## Features
 
 - Monitor CPU, memory, disk, filesystems, uptime, and logged-in users.
@@ -491,3 +503,7 @@ shellcheck main.sh install.sh utils/*.sh modules/*.sh
 
 Created by [TOKATA453](https://github.com/tokata453) for CYBR 352 Linux
 Fundamentals.
+
+## Contributors
+
+Originally developed by SUY Panhaseth for CYBR 352 Linux Fundamentals, with error-handling fixes, dependency checking, inline documentation, and expanded README documentation added by SUOS Sovanrith & CHHEAV Kimheng.
