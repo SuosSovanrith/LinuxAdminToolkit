@@ -119,6 +119,121 @@ Select **Scheduled Automation** from the main menu to:
 
 The toolkit only manages cron lines marked with `# LSAST`.
 
+## Example Output
+
+### Normal run — system report generation
+
+```
+$ ./main.sh --report
+LINUX SYSTEM HEALTH AND SECURITY REPORT
+======================================
+Generated: Mon Nov 30 09:14:02 UTC 2026
+
+System Monitoring:
+CPU Usage: 12% [OK]
+Memory Usage: 41% [OK]
+Root Disk Usage: 63% [OK]
+
+Network Diagnostics:
+External Ping: PASS
+DNS Resolution: PASS
+Web Connectivity: PASS
+Listening Ports: 7
+
+Top CPU Processes:
+    PID USER     COMMAND          %CPU %MEM
+      1 root     systemd           0.0  0.1
+    842 user     main.sh           0.3  0.2
+    901 user     sshd              0.1  0.3
+
+Security Audit:
+World-writable files in configured paths: 2
+Firewall Status: ACTIVE
+
+Backup Status:
+Latest backup: home_20261129_221500.tar.gz (2026-11-29 22:15:00)
+
+Log Analysis:
+Journal errors (last 24 hours): 3
+Failed login records: 1
+
+[OK] Report saved to /home/user/LinuxAdminToolkit/reports/system_report_20261130_091402.txt
+```
+
+### Interactive run — System Monitoring menu
+
+```
+$ ./main.sh
+
+LINUX SYSTEM ADMINISTRATION & SECURITY TOOLKIT
+Version 1.0 | CYBR 352 Final Project
+1. System Monitoring
+2. Network Diagnostics
+3. Process & Service Management
+4. Security Auditing
+5. Backup & Recovery
+6. System Log Analysis
+7. Generate Full System Report
+8. Scheduled Automation
+9. Exit
+Select an option: 1
+
+=== System Monitoring ===
+Hostname: cybr352-vm
+Kernel: 6.8.0-45-generic
+User: student
+Uptime: up 2 hours, 14 minutes
+CPU Usage: 9% [OK]
+Memory Usage: 38% [OK]
+Root Disk Usage: 63% [OK]
+
+Filesystem usage:
+Filesystem     Type  Size  Used Avail Use% Mounted on
+/dev/sda1      ext4   40G   25G   13G  65% /
+
+Logged-in users:
+student  tty7         2026-11-30 07:00
+Press Enter to continue...
+```
+
+### Error case — invalid PID in Process Management
+
+```
+Select an option: 3
+
+=== Process & Service Management ===
+1. Top CPU processes
+2. Top memory processes
+3. Search process
+4. Inspect/terminate PID
+5. Service status
+6. Return
+Select an option: 4
+PID: abc123
+[ERROR] Invalid PID.
+Press Enter to continue...
+```
+
+### Error case — missing required tool at startup
+
+```
+$ ./main.sh
+[ERROR] Missing required commands: ss
+[ERROR] Install them with: sudo apt install coreutils findutils procps iproute2 iputils-ping
+$ echo $?
+1
+```
+
+### Error case — checksum verification failure
+
+```
+Select an option: 5
+Backup archive path: backups/home_20261129_221500.tar.gz
+backups/home_20261129_221500.tar.gz: FAILED
+sha256sum: WARNING: 1 computed checksum did NOT match
+[WARNING] One or more integrity checks failed.
+```
+
 ## Module Overview
 
 ### System Monitoring
