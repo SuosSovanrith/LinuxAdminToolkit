@@ -8,7 +8,22 @@ cpu_usage_percent() {
   if require_command mpstat; then
     mpstat 1 1 | awk '/Average:/ { printf "%.0f", 100 - $NF }'
   else
-    awk '/^cpu / { total=$2+$3+$4+$5+$6+$7+$8; printf "%.0f", (($2+$3+$4+$6+$7+$8)/total)*100 }' /proc/stat
+    # /proc/stat's cpu line is cumulative since boot, so a single read gives
+    # average usage since boot, not current usage. Take two snapshots one
+    # second apart and compute the percentage from the delta instead.
+    local snap1 snap2
+    snap1="$(awk '/^cpu /{print $2,$3,$4,$5,$6,$7,$8}' /proc/stat)"
+    sleep 1
+    snap2="$(awk '/^cpu /{print $2,$3,$4,$5,$6,$7,$8}' /proc/stat)"
+    awk -v s1="$snap1" -v s2="$snap2" '
+      BEGIN {
+        split(s1, a, " "); split(s2, b, " ")
+        for (i = 1; i <= 7; i++) { t1 += a[i]; t2 += b[i] }
+        idle1 = a[4]; idle2 = b[4]
+        dtotal = t2 - t1; didle = idle2 - idle1
+        if (dtotal <= 0) { print 0; exit }
+        printf "%.0f", ((dtotal - didle) / dtotal) * 100
+      }'
   fi
 }
 
