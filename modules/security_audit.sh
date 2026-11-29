@@ -32,12 +32,17 @@ run_security_audit() {
   printf '\nWorld-writable files (configured paths):\n'; find "${SECURITY_PATHS[@]}" -xdev -type f -perm -0002 -print 2>/dev/null | head -n 25 || true
 }
 
+# Records a SHA-256 checksum for each given file into the integrity
+# database. Args: one or more file paths. Returns 1 and reports to
+# stderr on the first failure (missing directory, broken path, or
+# unwritable integrity file) rather than failing silently.
 record_integrity() {
-  local file absolute_file
-  mkdir -p "$(dirname "$INTEGRITY_FILE")"
+  local file absolute_file dir
+  mkdir -p "$(dirname "$INTEGRITY_FILE")" || { error "Could not create directory for $INTEGRITY_FILE"; return 1; }
   for file in "$@"; do
-    absolute_file="$(cd "$(dirname "$file")" && pwd)/$(basename "$file")"
-    sha256sum "$absolute_file" >> "$INTEGRITY_FILE"
+    dir="$(cd "$(dirname "$file")" 2>/dev/null && pwd)" || { error "Could not resolve path for $file"; return 1; }
+    absolute_file="$dir/$(basename "$file")"
+    sha256sum "$absolute_file" >> "$INTEGRITY_FILE" || { error "Failed to record checksum for $file"; return 1; }
   done
 }
 
