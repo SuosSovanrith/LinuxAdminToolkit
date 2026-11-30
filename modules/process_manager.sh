@@ -15,7 +15,7 @@ process_manager_menu() {
        elif ! pgrep -af -- "$query"; then
          warn "No matching process found for '$query'."
        fi ;;
-    4) read -r -p 'PID: ' pid; manage_pid "$pid" ;;
+    4) read -r -p 'PID: ' pid; manage_pid "$pid" || true ;;
     5) read -r -p 'Service name: ' service; systemctl status --no-pager "$service" 2>/dev/null || error "Unable to read service status." ;;
     6) return ;;
     *) error "Invalid selection." ;;
