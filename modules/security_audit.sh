@@ -4,13 +4,13 @@
 # status, for use in the full system report.
 security_audit_summary() {
   local insecure firewall
-  insecure="$(find "${SECURITY_PATHS[@]}" -xdev -type f -perm -0002 2>/dev/null | wc -l | tr -d ' ')"
+  insecure="$(find "${SECURITY_PATHS[@]}" -xdev -type f -perm -0002 2>/dev/null | wc -l | tr -d ' ')" || insecure=0
   if require_command ufw; then
     firewall="$(ufw status 2>/dev/null | awk 'NR==1 {print $2}' | tr '[:lower:]' '[:upper:]')" || firewall=UNKNOWN
   else
     firewall=UNAVAILABLE
   fi
-  printf 'World-writable files in configured paths: %s\nFirewall Status: %s\n' "$insecure" "${firewall:-UNKNOWN}"
+  printf 'World-writable files in configured paths: %s\nFirewall Status: %s\n' "${insecure:-0}" "${firewall:-UNKNOWN}"
 }
 
 # Displays the Security Audit menu and dispatches the chosen action

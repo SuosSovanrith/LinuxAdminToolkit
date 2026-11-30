@@ -8,7 +8,7 @@ backup_manager_menu() {
   read -r -p 'Select an option: ' choice
   case "$choice" in
     1) read -r -p 'Source directory: ' source; create_backup "$source" ;;
-    2) find "$BACKUP_DIR" -maxdepth 1 -name '*.tar.gz' -type f -printf '%TY-%Tm-%Td %TT %p\n' 2>/dev/null | sort -r ;;
+    2) find "$BACKUP_DIR" -maxdepth 1 -name '*.tar.gz' -type f -printf '%TY-%Tm-%Td %TT %p\n' 2>/dev/null | sort -r || true ;;
     3) read -r -p 'Backup archive path: ' archive; verify_backup "$archive" ;;
     4) read -r -p 'Backup archive path: ' archive; read -r -p 'Empty restore directory: ' restore_to; restore_backup "$archive" "$restore_to" ;;
     5) return ;;
